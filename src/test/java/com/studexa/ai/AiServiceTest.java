@@ -113,15 +113,17 @@ class AiServiceTest {
     }
 
     @Test
-    void quizDropsQuestionsWhoseAnswerIsNotAChoice() {
+    void quizRequiresFourChoicesIncludingTheAnswer() {
         when(anthropicClient.complete(anyString(), anyString())).thenReturn("""
                 {"items":[
                   {"type":"MULTIPLE_CHOICE","front":"What is 2 + 2?","back":"4",
-                   "choices":["3","4","5"],"explanation":"Two plus two is four.",
+                   "choices":["3","4","5","6"],"explanation":"Two plus two is four.",
                    "sourceTitle":"Math","sourceExcerpt":"Two plus two equals four."},
                   {"type":"MULTIPLE_CHOICE","front":"What is 3 + 3?","back":"6",
-                   "choices":["2","4","5"],"explanation":"Broken choices.",
-                   "sourceTitle":"Math","sourceExcerpt":""}
+                   "choices":["2","4","5","7"],"explanation":"Broken choices.",
+                   "sourceTitle":"Math","sourceExcerpt":""},
+                  {"type":"MULTIPLE_CHOICE","front":"What is 1 + 2?","back":"3",
+                   "choices":["1","2","3","3"],"explanation":"Duplicate option."}
                 ]}
                 """);
 
@@ -133,6 +135,7 @@ class AiServiceTest {
         assertThat(response.items()).hasSize(1);
         assertThat(response.items().getFirst().type()).isEqualTo(CardType.MULTIPLE_CHOICE);
         assertThat(response.items().getFirst().front()).isEqualTo("What is 2 + 2?");
+        assertThat(response.items().getFirst().choices()).containsExactly("3", "4", "5", "6");
     }
 
     @Test

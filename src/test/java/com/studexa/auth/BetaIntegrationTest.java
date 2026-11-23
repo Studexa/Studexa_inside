@@ -107,11 +107,11 @@ class BetaIntegrationTest {
 
         when(gemini.complete(anyString(), anyString())).thenReturn("""
                 {"items":[{"type":"MULTIPLE_CHOICE","front":"តើពពកកើតពីអ្វី?",
-                 "back":"ដំណក់ទឹក","choices":["ដំណក់ទឹក","ខ្សាច់","ថ្ម"]}]}
+                 "back":"ដំណក់ទឹក","choices":["ដំណក់ទឹក","ខ្សាច់","ថ្ម","ដី"]}]}
                 """);
         send("/api/v1/ai/samples/generate", auth, """
                 {"sampleId":"water-cycle-km","task":"QUIZ","count":1}
-                """).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].choices.length()").value(3));
+                """).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].choices.length()").value(4));
         verify(gemini).complete(anyString(), contains("វដ្តទឹក"));
     }
 
